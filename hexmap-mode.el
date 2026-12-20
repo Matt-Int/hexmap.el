@@ -319,6 +319,13 @@ If mark is active then only visualise the marked region."
   "Convert a cons cell of Q and R representing a HEX to hexmap mode format."
   (format "%s,%s" (car hex) (cdr hex)))
 
+(defun hexmap-format-parameter (parameter value)
+  (format "%s: %s" parameter value))
+
+(defun hexmap-format-elements (element &rest elements)
+  (when elements
+    (format "%s: [%s]," element (mapconcat #'identity elements ","))))
+
 (defvar hexmap-mode-syntax-table
   (let ((st (make-syntax-table)))
     ;; use {} for encapsulating blocks.
