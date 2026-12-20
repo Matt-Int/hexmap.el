@@ -315,6 +315,10 @@ If mark is active then only visualise the marked region."
       (image-mode)
       (display-buffer "*Hexmap: SVG Visualisation*"))))
 
+(defun hexmap-format-coordinates (hex)
+  "Convert a cons cell of Q and R representing a HEX to hexmap mode format."
+  (format "%s,%s" (car hex) (cdr hex)))
+
 (defvar hexmap-mode-syntax-table
   (let ((st (make-syntax-table)))
     ;; use {} for encapsulating blocks.
