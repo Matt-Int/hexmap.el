@@ -113,5 +113,56 @@ HEXES-COORDINATES should be a dot-pair list of \='((Q . R) (Q . R)) etc.."
       . ,(round (/ (apply #'+ rs) (float (length rs))))
       )))
 
+(defun hex-neighbours (q r)
+  "Return a list of coordinates for each of the neighbours of the hex at Q and R."
+  (list `(,q . ,(- r 1))
+	`(,q . ,(+ r 1))
+	`(,(+ q 1) . ,r)
+	`(,(- q 1) . ,r)
+	`(,(+ q 1) . ,(- r 1))
+	`(,(- q 1) . ,(+ r 1))))
+
+(defvar hex-direction (list (cons 0 (cons  0  -1))
+			    (cons 1 (cons  1  -1))
+			    (cons 2 (cons  1   0))
+			    (cons 3 (cons  0   1))
+			    (cons 4 (cons -1   1))
+			    (cons 5 (cons -1  -1)))
+  "A p-list of direction modifers for use with hexes.")
+
+(defun hex-neighbour (hex direction &optional scale)
+  "Get the neighbour coordinates for the HEX in DIRECTION SCALE steps away.
+DIRECTION is one of :0, :1, ... :5. See `hex-direction' for details.
+HEX is a cons of Q and R coordinates."
+  (let* ((modifier-step (alist-get direction hex-direction))
+	 (modifier (if scale (cons (* (car modifier-step) scale) (* (cdr modifier-step) scale)) modifier-step)))
+    (cons (+ (car hex) (car modifier)) (+ (cdr hex) (cdr modifier)))))
+
+(defun hex-ring (hex radius)
+  "Return a list of hexes in the ring around the HEX at Q and R with RADIUS.
+Where RADIUS is the number of hexes away from the center hex."
+  (let ((current-hex (hex-neighbour hex 4 radius))
+	(result nil))
+    (dotimes (direction 6)
+      (unless result
+	(setq result (list current-hex)))
+      (dotimes (steps radius)
+	(setq current-hex (hex-neighbour current-hex direction))
+	(add-to-list 'result current-hex t)))
+    result))
+
+(defun hex-area (hex radius)
+  "Return a list of all hexes (Q . R) around a HEX within a RADIUS."
+  (let ((result))
+    (dotimes (ring radius)
+      (add-to-list 'result (hex-ring hex (+ 1 ring))))
+    (-flatten result)))
+
+(defun hex-flower (hex)
+  "Returns all (Q . R) coordinates surrounding a HEX to construct a flower."
+  (hex-area hex 3))
+
+
+
 (provide 'hexes)
 ;;; hexes.el ends here
